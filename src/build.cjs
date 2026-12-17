@@ -1,10 +1,2 @@
-const fs = require('fs')
-const read = file => fs.readFileSync(file, 'utf8')
-const code = require('esbuild').buildSync({
-  stdin: {
-    contents: read('app.js').replace('BASE64MODEL', fs.readFileSync('base.glb').toString('base64')),
-    resolveDir: process.cwd()
-  },
-  bundle: true, minify: true, write: false
-}).outputFiles[0].text
-fs.writeFileSync('../index.html', read('ui.html').replace('JS_HERE', () => code.replace(/<\/script/gi, '<\/script'.replace('/', '\\/'))) + '<!--' + read('node_modules/three/LICENSE') + '-->')
+const fs=require('fs'),code=require('esbuild').buildSync({entryPoints:['app.js'],write:false,minify:true,bundle:true}).outputFiles[0].text
+fs.writeFileSync('../index.html',`<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Вдвоём на краю неба</title><style>body{margin:0;overflow:hidden;background:#ffc5ab}nav{position:fixed;bottom:4%;left:50%;transform:translateX(-50%);display:flex;padding:5px;gap:3px;background:#32182fc9;border:1px solid #ffe6d954;border-radius:40px;backdrop-filter:blur(15px)}button{background:transparent;color:#fff6ee;border:0;border-radius:30px;font:500 14px "Segoe UI";padding:10px 16px;white-space:nowrap;cursor:pointer}button:hover{background:#ffffff23}.active{background:#ffe3d4!important;color:#632740}#pause{color:#ffd5c5;font-weight:bold}@media(max-width:450px){button{padding:9px 10px}}</style><body><nav><button class=v>Вдвоём</button><button class=v>Поближе</button><button class=v>Пейзаж</button><button id=pause title="Пауза">Ⅱ</button></nav><script>${code}</script><!--${fs.readFileSync('node_modules/three/LICENSE')}-->`)
